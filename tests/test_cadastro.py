@@ -25,3 +25,17 @@ def test_buscar_por_nome():
     assert encontrada.getNome() == "Ana"
     assert encontrada.getIdade() == 20
     assert encontrada.getEmail() == "ana@example.com"
+
+
+def test_alterar_pessoa():
+    """Persiste os dados atualizados da pessoa."""
+    cadastro = CadastroPessoas()
+    cadastro.cadastrar("Ana", 20, "ana@example.com")
+
+    atualizada = cadastro.alterar("Ana", "Ana Silva", 21, "ana.silva@example.com")
+
+    assert atualizada is not None
+    assert atualizada.getNome() == "Ana Silva"
+    assert atualizada.getIdade() == 21
+    assert atualizada.getEmail() == "ana.silva@example.com"
+    assert cadastro.buscarPorNome("Ana Silva") == atualizada

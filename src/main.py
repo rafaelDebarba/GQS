@@ -1,6 +1,18 @@
 """Programa para cadastro de pessoas. Uso didático na disciplina de GQS."""
 
 from cadastro import CadastroPessoas
+from repositorio_pessoas_memoria import RepositorioPessoasMemoria
+from repositorio_pessoas_mysql import RepositorioPessoasMySQL
+
+USAR_MYSQL = True
+
+
+def criar_repositorio():
+    """Cria o repositório escolhido para o cadastro."""
+    if USAR_MYSQL:
+        return RepositorioPessoasMySQL.aPartirDoAmbiente()
+    return RepositorioPessoasMemoria()
+
 
 def exibir_menu():
     """Exibe o menu principal."""
@@ -15,6 +27,7 @@ def exibir_menu():
     print("6 - Sair")
     return int(input("Escolha uma opcao: "))
 
+
 def cadastrar_pessoa(cadastro):
     """Cadastra uma nova pessoa."""
     nome = input("Informe o nome: ")
@@ -28,6 +41,7 @@ def cadastrar_pessoa(cadastro):
     else:
         print("Situacao: Menor de idade")
 
+
 def exibir_pessoa(pessoa):
     """Exibe os dados de uma pessoa."""
     print("Nome: " + pessoa.getNome())
@@ -37,6 +51,7 @@ def exibir_pessoa(pessoa):
         print("Situacao: Maior de idade")
     else:
         print("Situacao: Menor de idade")
+
 
 def consultar_pessoa(cadastro):
     """Consulta uma pessoa pelo nome."""
@@ -48,6 +63,7 @@ def consultar_pessoa(cadastro):
     else:
         exibir_pessoa(pessoa)
 
+
 def alterar_pessoa(cadastro):
     """Altera os dados de uma pessoa."""
     procurado = input("Nome para alterar: ")
@@ -55,19 +71,25 @@ def alterar_pessoa(cadastro):
 
     if pessoa is None:
         print("Nao encontrado")
-    else:
-        novo_nome = input("Novo nome: ")
-        nova_idade = int(input("Nova idade: "))
-        novo_email = input("Novo e-mail: ")
-        cadastro.alterar(
-            procurado,
-            novo_nome,
-            nova_idade,
-            novo_email
-        )
+        return
 
-        print("Pessoa alterada!")
-        exibir_pessoa(pessoa)
+    novo_nome = input("Novo nome: ")
+    nova_idade = int(input("Nova idade: "))
+    novo_email = input("Novo e-mail: ")
+    pessoa_atualizada = cadastro.alterar(
+        procurado,
+        novo_nome,
+        nova_idade,
+        novo_email,
+    )
+
+    if pessoa_atualizada is None:
+        print("Nao foi possivel alterar a pessoa")
+        return
+
+    print("Pessoa alterada!")
+    exibir_pessoa(pessoa_atualizada)
+
 
 def listar_pessoas(cadastro):
     """Lista todas as pessoas cadastradas."""
@@ -82,6 +104,7 @@ def listar_pessoas(cadastro):
 
     print("Total: " + str(len(pessoas)))
 
+
 def analisar_faixa_etaria(idade):
     """Analisa a faixa etaria."""
     if idade < 12:
@@ -93,6 +116,7 @@ def analisar_faixa_etaria(idade):
     else:
         print("Faixa etaria: idoso")
 
+
 def analisar_contato(idade, email):
     """Analisa as informacoes de contato."""
     if idade >= 18 and "@" in email:
@@ -101,6 +125,7 @@ def analisar_contato(idade, email):
         print("Contato: e-mail invalido")
     else:
         print("Contato: menor de idade")
+
 
 def analisar_email(email):
     """Analisa o provedor de e-mail."""
@@ -113,6 +138,7 @@ def analisar_email(email):
     else:
         print("Provedor: outro")
 
+
 def analisar_pessoa(cadastro):
     """Analisa os dados de uma pessoa."""
     procurado = input("Nome para analisar: ")
@@ -123,15 +149,12 @@ def analisar_pessoa(cadastro):
     else:
         analisar_faixa_etaria(pessoa.getIdade())
         analisar_email(pessoa.getEmail())
-        analisar_contato(
-            pessoa.getIdade(),
-            pessoa.getEmail()
-        )
+        analisar_contato(pessoa.getIdade(), pessoa.getEmail())
+
 
 def executar():
-    """Executa o menu principal da  aplicação."""
-    gerenciador_cadastro = CadastroPessoas()
-
+    """Executa o menu principal da aplicacao."""
+    gerenciador_cadastro = CadastroPessoas(criar_repositorio())
     op = 0
 
     while op != 6:
